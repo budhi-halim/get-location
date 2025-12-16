@@ -1,15 +1,19 @@
 :root {
-  --surface-1: oklch(15% 0.02 260);
-  --surface-2: oklch(25% 0.05 260 / 50%);
-  --surface-glass: oklch(30% 0.05 260 / 20%);
+  /* Base Background: Almost black with a hint of violet */
+  --bg-deep: oklch(5% 0.05 280); 
+    
+  /* Mesh Colors: Deep, rich tones (Lower Lightness, High Chroma) */
+  --mesh-1: oklch(35% 0.25 320); /* Deep Magenta */
+  --mesh-2: oklch(35% 0.20 220); /* Midnight Blue */
+  --mesh-3: oklch(30% 0.25 280); /* Deep Violet */
+  --mesh-4: oklch(40% 0.20 30);  /* Dark Rust/Orange (for subtle warmth) */
 
-  --text-primary: oklch(98% 0 0);
-  --text-secondary: oklch(75% 0.05 260);
-
-  --accent: oklch(65% 0.22 260);
-  --accent-glow: oklch(65% 0.22 260 / 40%);
-  --success: oklch(65% 0.18 150);
-
+  /* UI Colors */
+  --glass-surface: oklch(100% 0 0 / 5%);
+  --glass-border: oklch(100% 0 0 / 10%);
+  --text-primary: oklch(95% 0 0);
+  --text-secondary: oklch(70% 0.05 260);
+    
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 12px;
@@ -24,7 +28,7 @@
 
 body {
   font-family: system-ui, -apple-system, sans-serif;
-  background-color: var(--surface-1);
+  background-color: var(--bg-deep);
   color: var(--text-primary);
   min-height: 100svh;
   display: flex;
@@ -34,60 +38,103 @@ body {
   position: relative;
 }
 
-/* Ambient Background Animation */
+/* --- DEEP LIQUID MESH ANIMATION --- */
 .background-blobs {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  background: var(--bg-deep);
 }
 
 .background-blobs::before,
 .background-blobs::after {
   content: '';
   position: absolute;
-  width: 60vmax;
-  height: 60vmax;
+  width: 140vmax;
+  height: 140vmax;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle at center, var(--accent-glow), transparent 70%);
-  animation: drift 20s infinite alternate ease-in-out;
-  opacity: 0.6;
+  filter: blur(80px); /* Heavy blur for liquid feel */
+  opacity: 0.6; /* Lower opacity to blend with dark bg */
 }
 
+/* Layer 1: Cool Deep Tones */
+/* The gradient starts transparent (center), goes to deep color, then back to transparent */
 .background-blobs::before {
-  top: -20%;
-  left: -20%;
+  background-image: radial-gradient(
+    circle at center, 
+    transparent 20%, 
+    var(--mesh-2) 45%, 
+    var(--mesh-3) 65%, 
+    transparent 85%
+  );
+  /* Dual Animation: Move and Change Color */
+  animation: 
+    spin-mesh 25s linear infinite,
+    color-shift 60s linear infinite; 
+  mix-blend-mode: hard-light;
 }
 
+/* Layer 2: Warm Deep Tones */
 .background-blobs::after {
-  bottom: -20%;
-  right: -20%;
-  background: radial-gradient(circle at center, oklch(60% 0.2 300 / 30%), transparent 70%);
-  animation-delay: -10s;
+  background-image: radial-gradient(
+    circle at center, 
+    transparent 25%, 
+    var(--mesh-1) 50%, 
+    var(--mesh-4) 70%, 
+    transparent 90%
+  );
+  animation: 
+    spin-mesh-reverse 30s linear infinite,
+    color-shift 45s linear infinite reverse;
+  mix-blend-mode: screen;
 }
 
-@keyframes drift {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
+/* --- ANIMATIONS --- */
 
-  100% {
-    transform: translate(10%, 15%) scale(1.1);
-  }
+/* 1. Spatial Movement */
+@keyframes spin-mesh {
+  0% { transform: rotate(0deg) scale(1) translate(5%, 5%); }
+  50% { transform: rotate(180deg) scale(1.1) translate(-5%, -5%); }
+  100% { transform: rotate(360deg) scale(1) translate(5%, 5%); }
 }
 
-/* Glassmorphism Card */
+@keyframes spin-mesh-reverse {
+  0% { transform: rotate(360deg) scale(1.1) translate(-5%, 5%); }
+  50% { transform: rotate(180deg) scale(1) translate(5%, -5%); }
+  100% { transform: rotate(0deg) scale(1.1) translate(-5%, 5%); }
+}
+
+/* 2. Color Rotation (Hue Shift) */
+/* This rotates the color wheel, effectively changing the mesh color over time */
+@keyframes color-shift {
+  0% { filter: blur(80px) hue-rotate(0deg); }
+  100% { filter: blur(80px) hue-rotate(360deg); }
+}
+
+/* --- GLASS CARD UI --- */
 .card {
   width: min(90%, 450px);
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  background: var(--surface-glass);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid oklch(100% 0 0 / 15%);
+    
+  /* Subtle Dark Glass */
+  background: linear-gradient(
+    160deg, 
+    rgba(255, 255, 255, 0.05), 
+    rgba(255, 255, 255, 0.01)
+  );
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  border: 1px solid var(--glass-border);
+    
   border-radius: var(--radius-lg);
-  box-shadow:
-    0 25px 50px -12px oklch(0% 0 0 / 50%),
-    inset 0 0 0 1px oklch(100% 0 0 / 10%);
+  box-shadow: 
+    0 40px 80px -12px rgba(0,0,0,0.6), /* Deep shadow to separate from bg */
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+        
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -99,12 +146,11 @@ header {
 }
 
 h1 {
-  font-weight: 700;
-  font-size: clamp(1.5rem, 5vw, 2rem);
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, oklch(100% 0 0), oklch(80% 0.1 260));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-shadow: 0 4px 20px rgba(0,0,0,0.5);
   margin-bottom: 0.5rem;
 }
 
@@ -114,7 +160,7 @@ h1 {
   font-weight: 500;
 }
 
-/* Data Display */
+/* --- DATA DISPLAY --- */
 .data-group {
   display: flex;
   flex-direction: column;
@@ -130,18 +176,34 @@ h1 {
 }
 
 .coord-item {
-  background: var(--surface-2);
+  background: rgba(0, 0, 0, 0.3); /* Darker backgrounds for items */
   border-radius: var(--radius-md);
   padding: 1rem 1.25rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   border: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
 }
 
-.coord-item:hover {
-  border-color: oklch(100% 0 0 / 20%);
+/* Interaction States */
+@media (hover: hover) {
+  .coord-item:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+    
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .primary-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px -10px var(--mesh-1);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+  }
 }
 
 .coord-info {
@@ -151,27 +213,28 @@ h1 {
 }
 
 .label {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 700;
 }
 
 .value {
   font-family: 'Monaco', 'Consolas', monospace;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
 }
 
-/* Copy Button & Icons */
+/* --- BUTTONS & ICONS --- */
 .copy-btn {
   position: relative;
   width: 44px;
   height: 44px;
   border: none;
-  background: oklch(100% 0 0 / 5%);
+  background: rgba(255, 255, 255, 0.03);
   border-radius: var(--radius-sm);
   cursor: pointer;
   color: var(--text-primary);
@@ -180,13 +243,9 @@ h1 {
   transition: all 0.2s ease;
 }
 
-.copy-btn:hover {
-  background: oklch(100% 0 0 / 10%);
-  transform: translateY(-1px);
-}
-
 .copy-btn:active {
   transform: translateY(1px);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .icon-container {
@@ -204,11 +263,9 @@ h1 {
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* Icon States */
 .icon-check {
   opacity: 0;
   transform: scale(0.5) rotate(-45deg);
-  color: var(--success);
 }
 
 .icon-copy {
@@ -216,7 +273,6 @@ h1 {
   transform: scale(1) rotate(0deg);
 }
 
-/* When parent has class 'copied' */
 .copy-btn.copied .icon-copy {
   opacity: 0;
   transform: scale(0.5) rotate(45deg);
@@ -227,33 +283,56 @@ h1 {
   transform: scale(1) rotate(0deg);
 }
 
-/* Primary Action Button */
+/* --- ACTION BUTTON --- */
 .primary-action {
   width: 100%;
-  padding: 1rem;
-  border: none;
+  padding: 1.1rem;
+  margin-top: 0.5rem;
+    
+  /* Dark Glass Style */
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+    
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: var(--radius-md);
-  background: var(--accent);
+    
   color: white;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 20px var(--accent-glow);
-  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+  letter-spacing: 0.02em;
+    
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
 }
 
-.primary-action:hover {
-  filter: brightness(1.1);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px var(--accent-glow);
+.primary-action::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transition: left 0.5s ease;
 }
 
 .primary-action:active {
-  transform: translateY(0);
+  transform: scale(0.98);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .primary-action:disabled {
-  opacity: 0.7;
+  opacity: 0.5;
   cursor: wait;
-  filter: grayscale(0.5);
 }
